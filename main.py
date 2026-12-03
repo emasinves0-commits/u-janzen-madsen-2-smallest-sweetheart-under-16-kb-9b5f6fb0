@@ -1,17 +1,17 @@
-import json,os,re
-W=lambda s:re.findall(r'\w+',s)
+import os,json,re
+W=re.compile(r'\w+').findall
+A=lambda s:[w for w in W(s)if w[0].isupper()and w!='I']
+S=lambda s:{w.lower()for w in W(s)if w[2:]}
 f=os.listdir('/input')[0];n,m,h,g=json.load(open('/input/'+f)).values()
-s={w.lower()for w in W(g)if w[2:]};r=[]
-for x in h:
- if x[:6]=='user: ':
-  w=W(x[6:])
-  if s&{v.lower()for v in w if v[2:]}:r+=[v for v in w if v[0].isupper()and v!='I']
-y=' '.join([n,"yay hug nap calm vent hype visit game".split()["happy sad tired anxious angry excited lonely bored".split().index(m)]]+list(dict.fromkeys(r)))
-c=[x[11:]for x in h if x[:11]=='companion: ']
-if c and[w.lower()for w in W(y)]==[w.lower()for w in W(c[-1])]:y+=' hey'
-e=[];c=''
-for v in dict.fromkeys(w for w in W(g)if w[0].isupper()and w!='I'):
- if c and len(c)+len(v)>99:e.append(c);c=v
- else:c=c+' '+v if c else v
-if c:e.append(c)
-open('/output/'+f[:-3]+'.out','w').write(json.dumps({'reply':y,'remember':e})+'\n')
+s=S(g);r=[];p=''
+for w in h:
+ if w[0]=='u'and s&S(w[6:]):r+=A(w[6:])
+ if w[0]=='c':p=w[11:]
+s=' '.join([n,"yay heart rest safe rant hype friend game".split()["hstaaelb".index(m[0])+(m[2]=='g')]]+sorted(set(r)))
+if p and W(s.lower())==W(p.lower()):s+=' ok'
+r=[];p=''
+for w in sorted(set(A(g))):
+ if p and len(p)+len(w)>99:r.append(p);p=w
+ else:p=p+' '+w if p else w
+if p:r.append(p)
+open('/output/'+f[:-2]+'out','w').write(json.dumps({'remember':r,'reply':s})+'\n')
